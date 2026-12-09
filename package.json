@@ -4,9 +4,9 @@
   "description": "Simulating the Test-Detect technique on ISCAS'85 benchmark circuits using single stuck-at fault models.",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx src/index.ts",
+    "dev": "tsx  --env-file=.env src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "node --env-file=.env dist/index.js",
     "test": "vitest"
   },
   "keywords": [],

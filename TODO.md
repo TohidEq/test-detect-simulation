@@ -10,7 +10,7 @@
 
 ## `@/src/`:
 
-- [ ] 1. `./file-manager.ts`
+- [x] 1. `./file-manager.ts`
 - READING and WRITING files
 - `@/files/...files-are-here...`
 - files:
