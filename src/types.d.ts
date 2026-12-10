@@ -8,7 +8,7 @@ type GateType =
 
 type FaultType = "st0"|"st1"
 
-interface Iows {
+interface Iow {
   type: IowType;
   value: LogicValue;
 }
@@ -20,12 +20,13 @@ interface Gate {
 }
 
 interface Circuit {
-  iows: Record<string, Iows>,
+  iows: Record<string, Iow>,
 
   gates: Record<string, Gate>;
 }
 
 interface FaultCheckerResult {
   failure: boolean;
-  faults: Record<string, FaultType>
+  faults: Record<string, FaultType[]>;
+  //eg: {iowName:["st0", "st1"],iowName2:["st1"]}
 }
