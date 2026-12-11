@@ -44,7 +44,7 @@ import { getRegexDeleteComment, getRegexTrimEveryLine } from "./regexes.js";
 
 export function verilogParser(fileContent: string): Circuit {
   console.log(
-    colorText(">> Start :: \t", "green"),
+    colorText("\n>> Start :: \t", "green"),
     "Parser :: ",
     colorText("verilogParser"),
   );

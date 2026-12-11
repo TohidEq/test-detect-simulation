@@ -3,7 +3,7 @@ import { colorText } from "./utils/color-text.js";
 
 export function fanoutResolver(circuitJson: Circuit): Circuit {
   console.log(
-    colorText(">> Start :: \t", "green"),
+    colorText("\n>> Start :: \t", "green"),
     colorText("fanoutResolver"),
   );
   const cloneCircuitJson = structuredClone(circuitJson);

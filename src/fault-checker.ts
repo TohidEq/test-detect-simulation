@@ -1,0 +1,67 @@
+import { colorText } from "./utils/color-text.js";
+
+export function faultChecker(
+  circuitJson_correct: Circuit,
+  circuitJson_fault: Circuit,
+) {
+
+  console.log(
+    colorText("\n>> Start :: \t", "green"),
+    colorText("faultChecker"),
+  );
+
+  const faultsResult: FaultCheckerResult = {
+    failure: false,
+    faults: {},
+  };
+  Object.keys(circuitJson_correct.iows).forEach((iowName) => {
+    if (
+      circuitJson_correct.iows[iowName]!.value !==
+      circuitJson_fault.iows[iowName]!.value
+    ) {
+      const newFault =
+        `st${circuitJson_fault.iows[iowName]!.value}` as FaultType;
+
+      console.log(
+        colorText("\t>>-=> ", "cyan"),
+        "(",
+        colorText("faultChecker"),
+        ")\t :: ",
+        colorText("Fault detected", "magenta"), " IOW name:",
+        colorText(iowName, "cyan"),
+        "fault type:",
+        colorText(newFault, "cyan")
+      );
+
+      if (circuitJson_fault.iows[iowName]!.type === "output") {
+        faultsResult.failure = true;
+        console.log(
+          colorText("\t\t>>-=> ", "red"),
+          "(",
+          colorText("faultChecker"),
+          ")\t :: ",
+          colorText("FAILURE DETECTED", "magenta"), " output name:",
+          colorText(iowName, "cyan"),
+          "fault type:",
+          colorText(newFault, "cyan")
+        );
+
+      }
+      if (Object.keys(faultsResult.faults).includes(iowName)) {
+        if (!faultsResult.faults[iowName]?.includes(newFault)) {
+          faultsResult.faults[iowName]?.push(newFault);
+        }
+      } else {
+        faultsResult.faults[iowName] = [];
+        faultsResult.faults[iowName].push(newFault);
+      }
+
+    }
+  });
+  console.log(
+    colorText(">> End   :: \t", "green"),
+    colorText("faultChecker"),
+  );
+
+  return faultsResult;
+}

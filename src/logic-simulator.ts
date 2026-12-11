@@ -34,7 +34,7 @@ export function logicSimulator(
   testVector: Array<LogicValue>,
 ): Circuit {
   console.log(
-    colorText(">> Start :: \t", "green"),
+    colorText("\n>> Start :: \t", "green"),
     colorText("logicSimulator"),
   );
 

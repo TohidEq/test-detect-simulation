@@ -6,7 +6,7 @@ export function generateTestVector({
   ordering = 0, // 1:asc   0:random   -1:desc
 }): Array<Array<string>> {
   console.log(
-    colorText(">> Start :: \t", "green"),
+    colorText("\n>> Start :: \t", "green"),
     colorText("generateTestVector"),
   );
 

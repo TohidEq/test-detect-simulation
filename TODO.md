@@ -54,7 +54,7 @@
 - Returns `fault-injected.json` value.
 
 
-- [ ] 7. `./fault-checker.ts`
+- [x] 7. `./fault-checker.ts`
 - Receives `calculated.fault-injected.raw` and `calculated.json` data.
 - Compares two circuits datas.
 - Identifies faults in the circuit.
