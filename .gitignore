@@ -2,3 +2,8 @@ files/
 dist/
 node_modules/
 .env
+!files/README.md
+!files/c-fanout.v
+!files/c-fanout-2.v
+!files/c-fanout-before-resolve.png
+!files/c-fanout-after-resolve.png
