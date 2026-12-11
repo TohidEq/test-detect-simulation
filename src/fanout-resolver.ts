@@ -64,7 +64,7 @@ export function fanoutResolver(circuitJson: Circuit): any {
         );
         for (let i = 0; i < totalUsedAsInputCount; i++) {
           const bufferName = `Buf${Math.floor(Math.random() * 100000000)}fer`;
-          const bufferOutName = `out-${bufferName}`;
+          const bufferOutName = `out_${bufferName}`;
 
           // bufferInput = iwName
           // bufferOutput = out+bufferName
@@ -77,7 +77,7 @@ export function fanoutResolver(circuitJson: Circuit): any {
           };
 
           // add output to the circuit
-          cloneCircuitJson.iows[`out-${bufferName}`] = {
+          cloneCircuitJson.iows[bufferOutName] = {
             type: "wire",
             value: "x",
           };
