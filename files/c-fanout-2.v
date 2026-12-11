@@ -1,6 +1,6 @@
 // Verilog
 
-module c17 (a,b,c,D,E);
+module c17 (a,b,c,x,y,D,E,F,G,H);
 
 input a,b,c,x,y;
 
