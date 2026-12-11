@@ -47,7 +47,7 @@
 - Receives (`raw.json`/`raw.fault-injected.json` data + one test-vector).
 - Returns `calculated.json`/`calculated.fault-injected.json` data (iows are 0/1).
 
-- [ ] 6. `./fault-injector.ts`
+- [x] 6. `./fault-injector.ts`
 - Receives `calculated.json` data and a iow name.
 - Invert an iow value 0->1 or 1->0 (fault inject).
 - Change other iows values to X.

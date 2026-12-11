@@ -1,4 +1,5 @@
 import { fanoutResolver } from "./fanout-resolver.js";
+import { faultInjector } from "./fault-injector.js";
 import { FileManager } from "./file-manager.js";
 import { logicSimulator, xnorGate, xorGate } from "./logic-simulator.js";
 import { verilogParser } from "./parsers/verilog.js";
@@ -20,9 +21,11 @@ const yy = await xx.read()
 
 // console.log(verilogParser(yy))
 
-const zz = fanoutResolver(verilogParser(yy))
+const zz = fanoutResolver(verilogParser(yy));
 zz.iows["a"]!.value = "1";
-console.log(logicSimulator(zz, ["1","1","1"]))
+const cc = logicSimulator(zz, ["1", "1", "1"]);
+
+console.log(faultInjector(cc, "b"));
 
 
 
