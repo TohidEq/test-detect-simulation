@@ -6,7 +6,8 @@ import { verilogParser } from "./parsers/verilog.js";
 // const x = process.env.NAME;
 // console.log(x)
 
-const xx = new FileManager("./files/c17-fanout.v");
+// const xx = new FileManager("./files/c-fanout.v");
+const xx = new FileManager("./files/c-fanout.v");
 const yy = await xx.read()
 // console.log(yy)
 
@@ -15,6 +16,6 @@ const yy = await xx.read()
 // await zz.append("appended\ntest")
 
 
-console.log(verilogParser(yy).gates.x1?.inputs)
+// console.log(verilogParser(yy))
 
 fanoutResolver(verilogParser(yy))

@@ -20,12 +20,12 @@
   - `calculated.fault-injected.json`
   - `results.json`
 
-- [ ] 2. `./parsers/verilog.ts`
+- [x] 2. `./parsers/verilog.ts`
 - Parsing verilog (.v) strucural codes.
 - Extracts gates, inputs, outputs, and wires.
 - Returns `raw.json` circuit data.
 
-- [ ] 3. `./fanout-resolver.ts`
+- [x] 3. `./fanout-resolver.ts`
 - Receives `raw.json`.
 - Detects FANOUTs and update `raw.json` data by inserting buffers.
 - Updating gates inputs to new buffers outputs.

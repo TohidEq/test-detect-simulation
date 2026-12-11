@@ -108,7 +108,7 @@ export function verilogParser(fileContent: string): Circuit {
   };
 
   console.log(
-    colorText("\t>> process of \t", "cyan"),
+    colorText("\t>>-=> ", "cyan"),
     "(Parser :: ",
     colorText("verilogParser"),
     ")\t :: ",
@@ -119,7 +119,7 @@ export function verilogParser(fileContent: string): Circuit {
 
   // 2. remove command lines
   console.log(
-    colorText("\t>> process of \t", "cyan"),
+    colorText("\t>>-=> ", "cyan"),
     "(Parser :: ",
     colorText("verilogParser"),
     ")\t :: ",
@@ -131,7 +131,7 @@ export function verilogParser(fileContent: string): Circuit {
   );
 
   console.log(
-    colorText("\t>> process of \t", "cyan"),
+    colorText("\t>>-=> ", "cyan"),
     "(Parser :: ",
     colorText("verilogParser"),
     ")\t :: ",
@@ -144,7 +144,7 @@ export function verilogParser(fileContent: string): Circuit {
   );
 
   console.log(
-    colorText("\t>> process of \t", "cyan"),
+    colorText("\t>>-=> ", "cyan"),
     "(Parser :: ",
     colorText("verilogParser"),
     ")\t :: ",
@@ -154,7 +154,7 @@ export function verilogParser(fileContent: string): Circuit {
   const noSpacesAndNewLines = commandsRemovedInLine.replace(/\s+/gm, "");
 
   console.log(
-    colorText("\t>> process of \t", "cyan"),
+    colorText("\t>>-=> ", "cyan"),
     "(Parser :: ",
     colorText("verilogParser"),
     ")\t :: ",
@@ -166,7 +166,7 @@ export function verilogParser(fileContent: string): Circuit {
   );
 
   console.log(
-    colorText("\t>> process of \t", "cyan"),
+    colorText("\t>>-=> ", "cyan"),
     "(Parser :: ",
     colorText("verilogParser"),
     ")\t :: Map all commands for :: ",
@@ -185,7 +185,7 @@ export function verilogParser(fileContent: string): Circuit {
     Object.entries(checkIOWRegexes).forEach(([type, regex]) => {
       if (regex.test(item)) {
         console.log(
-          colorText("\t\t>> process of \t", "cyan"),
+          colorText("\t\t>>-=> ", "red"),
           "(Parser :: ",
           colorText("verilogParser"),
           ")\t :: FOUND :: ",
@@ -206,7 +206,7 @@ export function verilogParser(fileContent: string): Circuit {
       // 6.2.4 + 6.2.5
       splittedIOWItems.forEach((itemIOW) => {
         console.log(
-          colorText("\t\t\t>> process of \t", "cyan"),
+          colorText("\t\t\t>>-=> ", "green"),
           "(Parser :: ",
           colorText("verilogParser"),
           ")\t :: IOW ::",
@@ -225,7 +225,7 @@ export function verilogParser(fileContent: string): Circuit {
     Object.entries(checkGateRegexes).forEach(([type, regex]) => {
       if (regex.test(item)) {
         console.log(
-          colorText("\t\t>> process of \t", "cyan"),
+          colorText("\t\t>>-=> ", "red"),
           "(Parser :: ",
           colorText("verilogParser"),
           ")\t :: FOUND :: ",
@@ -262,7 +262,7 @@ export function verilogParser(fileContent: string): Circuit {
       const gateInputsArray = gateOutInsArray;
 
       console.log(
-        colorText("\t\t\t>> process of \t", "cyan"),
+        colorText("\t\t\t>>-=> ", "green"),
         "(Parser :: ",
         colorText("verilogParser"),
         ")\t :: GATE ::",
@@ -280,6 +280,7 @@ export function verilogParser(fileContent: string): Circuit {
     colorText(">> End   :: \t", "green"),
     "Parser :: ",
     colorText("verilogParser"),
+    "\n",
   );
   return contentCircuitJson;
 }

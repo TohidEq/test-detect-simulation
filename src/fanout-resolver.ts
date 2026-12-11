@@ -2,12 +2,23 @@ import console from "console";
 import { colorText } from "./utils/color-text.js";
 
 export function fanoutResolver(circuitJson: Circuit): any {
-  console.log(colorText(">> Start :: \t","green"),"FanoutResolver")
+  console.log(
+    colorText(">> Start :: \t", "green"),
+    colorText("fanoutResolver"),
+  );
   const cloneCircuitJson = structuredClone(circuitJson);
   // const newOutputList: string[] = [];
   // const gatesMustBeUpdateList: string[] = [];
 
   // We dont need Output so we use IW instead of IOW
+  console.log(
+    colorText("\t>>-=> ", "cyan"),
+    "(",
+    colorText("fanoutResolver"),
+    ")\t :: ",
+    colorText("Map IOWs ", "magenta"),
+    " (no outputs!)",
+  );
   Object.entries(circuitJson.iows).map(([iwName, iw]) => {
     if (iw.type != "output") {
       // no output
@@ -31,13 +42,28 @@ export function fanoutResolver(circuitJson: Circuit): any {
       });
 
       if (totalUsedAsInputCount >= 2) {
-        console.log(`${colorText("Alert :: ")} FANOUT_FOUND for`)
+        console.log(
+          colorText("\t\t>>-=> ", "red"),
+          "(",
+          colorText("fanoutResolver"),
+          ")\t :: ",
+          colorText(`FANOUT_FOUND :: `, "magenta"),
+          `\tinput/wire name:`,
+          colorText(iwName),
+        );
+
         // lets make new buffers and add it to the clonecircuit
         const newBuffersOutNameList: string[] = [];
 
-        console.log(`\nstart for: ${iwName}`);
+        console.log(
+          colorText("\t\t\t>>-=> ", "green"),
+          "(",
+          colorText("fanoutResolver"),
+          ")\t :: ",
+          colorText(`Creating new Buffers`, "magenta"),
+        );
         for (let i = 0; i < totalUsedAsInputCount; i++) {
-          const bufferName = `Buf${Math.floor(Math.random() * 10000)}fer`;
+          const bufferName = `Buf${Math.floor(Math.random() * 100000000)}fer`;
           const bufferOutName = `out-${bufferName}`;
 
           // bufferInput = iwName
@@ -58,18 +84,42 @@ export function fanoutResolver(circuitJson: Circuit): any {
 
           newBuffersOutNameList.push(bufferOutName);
           console.log(
-            `new Buffers: ${bufferName}:{intpu: ${iwName}, output: ${bufferOutName} } has been aded to cloneCircuitJson`,
+            colorText("\t\t\t\t>> p.f \t", "cyan"),
+            "(",
+            colorText("fanoutResolver"),
+            ")\t :: ",
+            colorText(`Add new Buffer `, "magenta"),
+            "BufferName: " +
+              colorText(bufferName) +
+              "\t OutName: " +
+              colorText(bufferOutName),
           );
         } // end (FOR LOOP)
-        console.log(`end for: ${iwName}`);
+        console.log(
+          colorText("\t\t\t>>-=> ", "green"),
+          "(",
+          colorText("fanoutResolver"),
+          ")\t :: ",
+          colorText(`Update related GATES to`, "magenta"),
+          colorText(" '" + iwName + "' "),
+          colorText("input/wire", "magenta"),
+        );
+        console.log(
+          colorText("\n\t\t\t>>", "cyan"),
+          colorText("Gates and inputs that need to change:\n\t\t\t"),
+          gates,
+        );
 
-        console.log("gates that need to be update");
-        console.log(gates);
-        console.log("newBuffersOutNameList");
-        console.log(newBuffersOutNameList);
-
+        console.log(
+          colorText("\t\t\t>>", "cyan"),
+          colorText("New Buffers for these gates:\n\t\t\t"),
+          newBuffersOutNameList,
+        );
+        console.log(
+          colorText("\n\t\t\t>>", "cyan"),
+          colorText("START UPDATING GATE INPUTS..."),
+        );
         while (newBuffersOutNameList.length) {
-          console.log("while start");
           Object.entries(gates).forEach(([gateName, numbersOfUpdateNeeds]) => {
             // update cloneCircuitJson.gatenames inputs . (numbersOfUpdateNeeds times)
             // > each time find first (input name==iwName) and update it to newBuffersOutNameListCounter[counterNewBuffersOutName]
@@ -77,27 +127,58 @@ export function fanoutResolver(circuitJson: Circuit): any {
 
             const gateInputs = cloneCircuitJson.gates[gateName]?.inputs ?? [];
 
-            console.log(gateInputs);
-
             gateInputs.forEach((gateInputName, index) => {
-              console.log(index, gateInputName);
               if (gateInputName == iwName) {
                 cloneCircuitJson.gates[gateName]!.inputs[index] =
                   newBuffersOutNameList.pop()!;
+                console.log(
+                  colorText("\t\t\t>>-=> ", "green"),
+                  "(",
+                  colorText("fanoutResolver"),
+                  ")\t :: ",
+                  colorText(`Gate (`, "magenta"),
+                  gateName,
+                  colorText(`) input chaged [`, "magenta"),
+                  iwName,
+                  colorText(`] to [`, "magenta"),
+                  colorText(cloneCircuitJson.gates[gateName]!.inputs[index]),
+                  colorText(`]`, "magenta"),
+                );
               }
             });
           });
-          console.log("while end");
         }
-        console.log("while done");
+        console.log(
+          colorText("\t\t\t>>", "cyan"),
+          colorText("END UPDATING GATE INPUTS\n"),
+        );
       }
     }
   });
 
-  console.log("\nNEW GATES");
-  Object.entries(cloneCircuitJson.gates).forEach(([g1, g2])=> {
-    console.log(g1,g2)
-  })
+  console.log(
+    colorText("===--\t>> p.f \t", "cyan"),
+    "(",
+    colorText("fanoutResolver"),
+    ")\t :: ",
+    colorText("Start View (New Gates) :", "magenta"),
+  );
 
-  console.log(colorText(">> End   :: \t","green"),"FanoutResolver")
+  console.log(cloneCircuitJson.gates);
+
+  console.log(
+    colorText("===--\t>> p.f \t", "cyan"),
+    "(",
+    colorText("fanoutResolver"),
+    ")\t :: ",
+    colorText("End View (New Gates)", "magenta"),
+  );
+
+  console.log(
+    colorText(">> End   :: \t", "green"),
+    colorText("fanoutResolver"),
+    "\n",
+  );
+
+  return cloneCircuitJson;
 }
