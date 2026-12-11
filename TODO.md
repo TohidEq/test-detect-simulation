@@ -43,7 +43,7 @@
   - -1: Descending order.
 - Returns test-vectors(eg:["0","1","1","0"]) arrays.
 
-- [ ] 5. `./logic-simulator.ts`
+- [x] 5. `./logic-simulator.ts`
 - Receives (`raw.json`/`raw.fault-injected.json` data + one test-vector).
 - Returns `calculated.json`/`calculated.fault-injected.json` data (iows are 0/1).
 
