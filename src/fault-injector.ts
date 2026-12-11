@@ -1,13 +1,14 @@
 import { colorText } from "./utils/color-text.js";
+import { isLogAllow } from "./utils/log-handler.js";
 
 export function faultInjector(circuitJson: Circuit, iowName: string, iowNewValue: string = ""): Circuit {
-  console.log(
+   isLogAllow() && console.log(
     colorText("\n>> Start :: \t", "green"),
     colorText("faultInjector"),
   );
   const cloneCircuitJson = structuredClone(circuitJson);
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("faultInjector"),
@@ -29,7 +30,7 @@ export function faultInjector(circuitJson: Circuit, iowName: string, iowNewValue
     cloneCircuitJson.iows[iowName]!.value = iowNewValue as LogicValue;
   }
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("faultInjector"),
@@ -43,7 +44,7 @@ export function faultInjector(circuitJson: Circuit, iowName: string, iowNewValue
     }
   })
 
-  console.log(
+   isLogAllow() && console.log(
     colorText(">> END   :: \t", "green"),
     colorText("faultInjector"),
   );

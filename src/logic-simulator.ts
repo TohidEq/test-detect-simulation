@@ -1,4 +1,5 @@
 import { colorText } from "./utils/color-text.js";
+import { isLogAllow } from "./utils/log-handler.js";
 
 export function bufferGate(input: string = "0"): string {
   return input;
@@ -33,7 +34,7 @@ export function logicSimulator(
   circuitJson: Circuit,
   testVector: Array<LogicValue>,
 ): Circuit {
-  console.log(
+   isLogAllow() && console.log(
     colorText("\n>> Start :: \t", "green"),
     colorText("logicSimulator"),
   );
@@ -43,7 +44,7 @@ export function logicSimulator(
   // get inputs and set 0/1s (test-vector)
   let testVectorCounter = 0;
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("logicSimulator"),
@@ -54,7 +55,7 @@ export function logicSimulator(
     .filter(([iowName, iow]) => iow.type === "input")
     .forEach(([inputName, inputItem]) => {
       if (inputItem.value === "x") {
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t>>-=> ", "red"),
           "(",
           colorText("logicSimulator"),
@@ -69,7 +70,7 @@ export function logicSimulator(
           testVectorCounter
         ] as LogicValue;
       } else {
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t>>-=> ", "red"),
           "(",
           colorText("logicSimulator"),
@@ -84,7 +85,7 @@ export function logicSimulator(
       testVectorCounter += 1;
     });
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("logicSimulator"),
@@ -99,7 +100,7 @@ export function logicSimulator(
 
   let doneGates: Array<string> = [];
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("logicSimulator"),
@@ -129,7 +130,7 @@ export function logicSimulator(
 
         //  Are Inputs Ok? no "x" means they are ok
         if (!arrayOfInputValues.includes("x")) {
-          console.log(
+           isLogAllow() && console.log(
             colorText("\t\t>>-=> ", "red"),
             "(",
             colorText("logicSimulator"),
@@ -145,7 +146,7 @@ export function logicSimulator(
             colorText("'x' (undefined)","cyan"),
           );
 
-          console.log(
+           isLogAllow() && console.log(
             colorText("\t\t\t>>-=> ", "green"),
             "(",
             colorText("logicSimulator"),
@@ -205,7 +206,7 @@ export function logicSimulator(
               break;
           }
 
-          console.log(
+           isLogAllow() && console.log(
             colorText("\t\t\t\t>>-=> ", "cyan"),
             "(",
             colorText("logicSimulator"),
@@ -214,9 +215,9 @@ export function logicSimulator(
             colorText(`${gateName}`) + "'s outout value updated to: ",
             colorText(cloneCircuitJson.iows[gateOutputName]!.value,"cyan"),
           );
-          console.log()
+           isLogAllow() && console.log()
         } else {
-          // console.log("gate has 'x' in its input")
+          //  isLogAllow() && console.log("gate has 'x' in its input")
         }
       }
 
@@ -229,14 +230,14 @@ export function logicSimulator(
   }
 
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("logicSimulator"),
     ")\t :: ",
     colorText("End Mapping Gates", "magenta"),
   );
-  console.log(
+   isLogAllow() && console.log(
     colorText(">> End   :: \t", "green"),
     colorText("logicSimulator"),
   );

@@ -1,16 +1,17 @@
 import { colorText } from "./utils/color-text.js";
+import { isLogAllow } from "./utils/log-handler.js";
 
 export function generateTestVector({
   numberOfInputs = 2,
   howManyTestVectors = -1, // -1:all   n:n
   ordering = 0, // 1:asc   0:random   -1:desc
 }): Array<Array<string>> {
-  console.log(
+   isLogAllow() && console.log(
     colorText("\n>> Start :: \t", "green"),
     colorText("generateTestVector"),
   );
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("generateTestVector"),
@@ -18,7 +19,7 @@ export function generateTestVector({
     colorText(" Number of Inputs: ", "magenta"),
     numberOfInputs,
   );
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("generateTestVector"),
@@ -28,7 +29,7 @@ export function generateTestVector({
   );
 
   let maxTestVectorCounts = 2 ** numberOfInputs;
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("generateTestVector"),
@@ -44,7 +45,7 @@ export function generateTestVector({
   if (testVectorCounts > maxTestVectorCounts)
     testVectorCounts = maxTestVectorCounts;
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("generateTestVector"),
@@ -93,7 +94,7 @@ export function generateTestVector({
       .padStart(numberOfInputs, "0")
       .split("");
 
-      console.log(
+       isLogAllow() && console.log(
         colorText("\t\t>>-=> ", "red"),
         "(",
         colorText("generateTestVector"),
@@ -106,7 +107,7 @@ export function generateTestVector({
   });
 
 
-  console.log(
+   isLogAllow() && console.log(
     colorText(">> End   :: \t", "green"),
     colorText("generateTestVector"),
     "\n",

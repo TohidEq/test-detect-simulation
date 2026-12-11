@@ -1,11 +1,12 @@
 import { colorText } from "./utils/color-text.js";
+import { isLogAllow } from "./utils/log-handler.js";
 
 export function faultChecker(
   circuitJson_correct: Circuit,
   circuitJson_fault: Circuit,
 ) {
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("\n>> Start :: \t", "green"),
     colorText("faultChecker"),
   );
@@ -22,7 +23,7 @@ export function faultChecker(
       const newFault =
         `st${circuitJson_fault.iows[iowName]!.value}` as FaultType;
 
-      console.log(
+       isLogAllow() && console.log(
         colorText("\t>>-=> ", "cyan"),
         "(",
         colorText("faultChecker"),
@@ -35,7 +36,7 @@ export function faultChecker(
 
       if (circuitJson_fault.iows[iowName]!.type === "output") {
         faultsResult.failure = true;
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t>>-=> ", "red"),
           "(",
           colorText("faultChecker"),
@@ -58,7 +59,7 @@ export function faultChecker(
 
     }
   });
-  console.log(
+   isLogAllow() && console.log(
     colorText(">> End   :: \t", "green"),
     colorText("faultChecker"),
   );

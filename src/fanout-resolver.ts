@@ -1,8 +1,9 @@
 import console from "console";
 import { colorText } from "./utils/color-text.js";
+import { isLogAllow } from "./utils/log-handler.js";
 
 export function fanoutResolver(circuitJson: Circuit): Circuit {
-  console.log(
+   isLogAllow() && console.log(
     colorText("\n>> Start :: \t", "green"),
     colorText("fanoutResolver"),
   );
@@ -11,7 +12,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
   // const gatesMustBeUpdateList: string[] = [];
 
   // We dont need Output so we use IW instead of IOW
-  console.log(
+   isLogAllow() && console.log(
     colorText("\t>>-=> ", "cyan"),
     "(",
     colorText("fanoutResolver"),
@@ -42,7 +43,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
       });
 
       if (totalUsedAsInputCount >= 2) {
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t>>-=> ", "red"),
           "(",
           colorText("fanoutResolver"),
@@ -55,7 +56,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
         // lets make new buffers and add it to the clonecircuit
         const newBuffersOutNameList: string[] = [];
 
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t\t>>-=> ", "green"),
           "(",
           colorText("fanoutResolver"),
@@ -83,7 +84,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
           };
 
           newBuffersOutNameList.push(bufferOutName);
-          console.log(
+           isLogAllow() && console.log(
             colorText("\t\t\t\t>> p.f \t", "cyan"),
             "(",
             colorText("fanoutResolver"),
@@ -95,7 +96,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
               colorText(bufferOutName),
           );
         } // end (FOR LOOP)
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t\t>>-=> ", "green"),
           "(",
           colorText("fanoutResolver"),
@@ -104,18 +105,18 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
           colorText(" '" + iwName + "' "),
           colorText("input/wire", "magenta"),
         );
-        console.log(
+         isLogAllow() && console.log(
           colorText("\n\t\t\t>>", "cyan"),
           colorText("Gates and inputs that need to change:\n\t\t\t"),
           gates,
         );
 
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t\t>>", "cyan"),
           colorText("New Buffers for these gates:\n\t\t\t"),
           newBuffersOutNameList,
         );
-        console.log(
+         isLogAllow() && console.log(
           colorText("\n\t\t\t>>", "cyan"),
           colorText("START UPDATING GATE INPUTS..."),
         );
@@ -131,7 +132,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
               if (gateInputName == iwName) {
                 cloneCircuitJson.gates[gateName]!.inputs[index] =
                   newBuffersOutNameList.pop()!;
-                console.log(
+                 isLogAllow() && console.log(
                   colorText("\t\t\t>>-=> ", "green"),
                   "(",
                   colorText("fanoutResolver"),
@@ -148,7 +149,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
             });
           });
         }
-        console.log(
+         isLogAllow() && console.log(
           colorText("\t\t\t>>", "cyan"),
           colorText("END UPDATING GATE INPUTS\n"),
         );
@@ -156,7 +157,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
     }
   });
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("===--\t>> p.f \t", "cyan"),
     "(",
     colorText("fanoutResolver"),
@@ -164,9 +165,9 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
     colorText("Start View (New Gates) :", "magenta"),
   );
 
-  console.log(cloneCircuitJson.gates);
+   isLogAllow() && console.log(cloneCircuitJson.gates);
 
-  console.log(
+   isLogAllow() && console.log(
     colorText("===--\t>> p.f \t", "cyan"),
     "(",
     colorText("fanoutResolver"),
@@ -174,7 +175,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
     colorText("End View (New Gates)", "magenta"),
   );
 
-  console.log(
+   isLogAllow() && console.log(
     colorText(">> End   :: \t", "green"),
     colorText("fanoutResolver"),
     "\n",
