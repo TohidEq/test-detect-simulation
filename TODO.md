@@ -31,7 +31,7 @@
 - Updating gates inputs to new buffers outputs.
 - Returns new `raw.json` data.
 
-- [ ] 4. `./test-vector-generator.ts`
+- [x] 4. `./test-vector-generator.ts`
 - Receives number of inputs.
 - Generates all possible test-vectors based on circuit inputs.
 - Configurable:

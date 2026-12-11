@@ -1,6 +1,7 @@
 import { fanoutResolver } from "./fanout-resolver.js";
 import { FileManager } from "./file-manager.js";
 import { verilogParser } from "./parsers/verilog.js";
+import { generateTestVector } from "./test-vector-generator.js";
 
 
 // const x = process.env.NAME;
@@ -19,3 +20,6 @@ const yy = await xx.read()
 // console.log(verilogParser(yy))
 
 fanoutResolver(verilogParser(yy))
+
+
+generateTestVector({ numberOfInputs: 4, howManyTestVectors: 10, ordering: -1})
