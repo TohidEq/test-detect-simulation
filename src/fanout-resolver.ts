@@ -1,7 +1,7 @@
 import console from "console";
 import { colorText } from "./utils/color-text.js";
 
-export function fanoutResolver(circuitJson: Circuit): any {
+export function fanoutResolver(circuitJson: Circuit): Circuit {
   console.log(
     colorText(">> Start :: \t", "green"),
     colorText("fanoutResolver"),
