@@ -38,7 +38,7 @@ Extre:
 > ![Screenshot, c-fanout.v iows test](readme_assets/ss-2.png)
 
 > Colorful logs
-> ![Screenshot, c-fanout.v iows test](readme_assets/ss-2.png)
+> ![Screenshot, c-fanout.v colorful logs](readme_assets/ss-3.png)
 
 # Configuration and Run
 
