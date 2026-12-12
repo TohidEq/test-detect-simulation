@@ -1,4 +1,3 @@
-import { stringify } from "querystring";
 import { fanoutResolver } from "./fanout-resolver.js";
 import { faultChecker } from "./fault-checker.js";
 import { faultInjector } from "./fault-injector.js";
@@ -48,6 +47,7 @@ const config = {
   testVectorsPercent: "100",
   testVectorsNumber: "4",
   testVectors: "0",
+  fanoutResolveEnable: true,
 };
 
 function setConfigsFromEnv() {
@@ -63,6 +63,9 @@ function setConfigsFromEnv() {
     config.testVectorsPercent = process.env.TEST_VECTORS_PERCENT;
   if (process.env.TEST_VECTORS_NUMBER)
     config.testVectorsNumber = process.env.TEST_VECTORS_NUMBER;
+  if (process.env.FANOUT_RESOLVE)
+    config.fanoutResolveEnable =
+      process.env.FANOUT_RESOLVE == "1" ? true : false;
 }
 
 // calculate test-vectors count based on percent/number type
@@ -194,7 +197,9 @@ async function main() {
 
   const benchmarkFileContent = await benchmarkFile.read();
 
-  const benchmarkFileJson = fanoutResolver(verilogParser(benchmarkFileContent));
+  const benchmarkFileJson = config.fanoutResolveEnable
+    ? fanoutResolver(verilogParser(benchmarkFileContent))
+    : verilogParser(benchmarkFileContent);
 
   // 1. list of all iows
   const iowsArray = Object.entries(benchmarkFileJson.iows);

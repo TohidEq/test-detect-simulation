@@ -86,7 +86,11 @@ export function generateTestVector({
       }
     } else {
       // Asc/Desc items selection:
-      testVectorArrayRaw.push(currentTestVectorValue);
+      try {
+        testVectorArrayRaw.push(currentTestVectorValue);
+      } catch (err: any) {
+        console.log(currentTestVectorValue, err)
+      }
       currentTestVectorValue += whatToDoEverySteps;
     }
 

@@ -6,7 +6,7 @@ Simulating the Test-Detect technique on [ISCAS'85 benchmark](https://sportlab.us
 
 - Converts to `JSON`.
 
-- Resolves `Fanouts` by adding `Buffers` and updating other gates inputs to new `Buffers` output.
+- Resolves `Fanouts` by adding `Buffers` and updating other gates inputs to new `Buffers` output. (OPTIONAL, can be disable in config file)
 
 - Calculates `Test-Vectors` and all possible `Faults`.
 
@@ -63,6 +63,7 @@ cd test-detect-simulation
 > -={{ thanks to [Mohammad Saeed Abrishami](https://sportlab.usc.edu/~msabrishami/) }}=-
 
 - **(!important)** > create `.env` file in root of project
+###  **(!important)** >> do not use `PERCENT` for large inputs benchmarks
 
 ```env
 # ./ means root of project
@@ -71,7 +72,12 @@ STRUCTURAL_FILE="c-fanout.v"
 
 # config:
 
-# "PERCENT" : active TEST_VECTORS_NUMBER
+# 0 : no resolve
+# 1 : resolve fanouts and add buffers
+FANOUT_RESOLVE=0
+
+
+# "PERCENT" : active TEST_VECTORS_NUMBER !!! DO NOT USE IT FOR LARGE INPUTS BENCHMARKS
 #  or
 # "NUMBER"  : active TEST_VECTORS_PERCENT
 TEST_VECTOR_TYPE="PERCENT"
