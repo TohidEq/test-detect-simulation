@@ -11,7 +11,7 @@ const colors = {
     gray: "\x1b[90m",
   };
 
-export function colorText(text: string, color: keyof typeof colors="yellow"): string {
-
-  return `${colors[color]}${text}${colors.reset}`;
+export function colorText(text: string, color: keyof typeof colors = "yellow"): string {
+  if (process.env.COLORS==="1") return `${colors[color]}${text}${colors.reset}`;
+  return text
 }

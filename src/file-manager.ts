@@ -6,7 +6,7 @@ export class FileManager {
 
   // Resolve file path
   constructor(filePath: string) {
-      this.filePath = resolve(filePath);
+    this.filePath = resolve(filePath);
   }
 
   // Read file

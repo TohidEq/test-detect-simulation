@@ -5,11 +5,11 @@ export function faultChecker(
   circuitJson_correct: Circuit,
   circuitJson_fault: Circuit,
 ) {
-
-   isLogAllow() && console.log(
-    colorText("\n>> Start :: \t", "green"),
-    colorText("faultChecker"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\n>> Start :: \t", "green"),
+      colorText("faultChecker"),
+    );
 
   const faultsResult: FaultCheckerResult = {
     failure: false,
@@ -23,30 +23,33 @@ export function faultChecker(
       const newFault =
         `st${circuitJson_fault.iows[iowName]!.value}` as FaultType;
 
-       isLogAllow() && console.log(
-        colorText("\t>>-=> ", "cyan"),
-        "(",
-        colorText("faultChecker"),
-        ")\t :: ",
-        colorText("Fault detected", "magenta"), " IOW name:",
-        colorText(iowName, "cyan"),
-        "fault type:",
-        colorText(newFault, "cyan")
-      );
-
-      if (circuitJson_fault.iows[iowName]!.type === "output") {
-        faultsResult.failure = true;
-         isLogAllow() && console.log(
-          colorText("\t\t>>-=> ", "red"),
+      isLogAllow() &&
+        console.log(
+          colorText("\t>>-=> ", "cyan"),
           "(",
           colorText("faultChecker"),
           ")\t :: ",
-          colorText("FAILURE DETECTED", "magenta"), " output name:",
+          colorText("Fault detected", "magenta"),
+          " IOW name:",
           colorText(iowName, "cyan"),
           "fault type:",
-          colorText(newFault, "cyan")
+          colorText(newFault, "cyan"),
         );
 
+      if (circuitJson_fault.iows[iowName]!.type === "output") {
+        faultsResult.failure = true;
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t>>-=> ", "red"),
+            "(",
+            colorText("faultChecker"),
+            ")\t :: ",
+            colorText("FAILURE DETECTED", "magenta"),
+            " output name:",
+            colorText(iowName, "cyan"),
+            "fault type:",
+            colorText(newFault, "cyan"),
+          );
       }
       if (Object.keys(faultsResult.faults).includes(iowName)) {
         if (!faultsResult.faults[iowName]?.includes(newFault)) {
@@ -56,13 +59,13 @@ export function faultChecker(
         faultsResult.faults[iowName] = [];
         faultsResult.faults[iowName].push(newFault);
       }
-
     }
   });
-   isLogAllow() && console.log(
-    colorText(">> End   :: \t", "green"),
-    colorText("faultChecker"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText(">> End   :: \t", "green"),
+      colorText("faultChecker"),
+    );
 
   return faultsResult;
 }

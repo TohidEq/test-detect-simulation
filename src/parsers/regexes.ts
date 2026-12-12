@@ -1,18 +1,18 @@
-
 export function getRegexDeleteComment(
   commentSign: string,
-  commentType: "inline" | "line" = "line"): RegExp {
+  commentType: "inline" | "line" = "line",
+): RegExp {
   if (commentType === "line") {
     switch (commentSign) {
       case "//":
-        return new RegExp(/^[ \t]*\/\/.*(?:\r?\n|$)/gm)
+        return new RegExp(/^[ \t]*\/\/.*(?:\r?\n|$)/gm);
       case "#":
-        return new RegExp(/^[ \t]*#.*(?:\r?\n|$)/gm)
+        return new RegExp(/^[ \t]*#.*(?:\r?\n|$)/gm);
       default: // default: "//"
-        return new RegExp(/^[ \t]*\/\/.*(?:\r?\n|$)/gm)
+        return new RegExp(/^[ \t]*\/\/.*(?:\r?\n|$)/gm);
     }
   } else {
-    switch(commentSign){
+    switch (commentSign) {
       case "//":
         return new RegExp(/[ \t]+\/\/.*$/gm);
       case "#":
@@ -23,6 +23,6 @@ export function getRegexDeleteComment(
   }
 }
 
-export function getRegexTrimEveryLine(): RegExp{
+export function getRegexTrimEveryLine(): RegExp {
   return new RegExp(/^[ \t]+|[ \t]+$/, "gm");
 }

@@ -3,23 +3,25 @@ import { colorText } from "./utils/color-text.js";
 import { isLogAllow } from "./utils/log-handler.js";
 
 export function fanoutResolver(circuitJson: Circuit): Circuit {
-   isLogAllow() && console.log(
-    colorText("\n>> Start :: \t", "green"),
-    colorText("fanoutResolver"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\n>> Start :: \t", "green"),
+      colorText("fanoutResolver"),
+    );
   const cloneCircuitJson = structuredClone(circuitJson);
   // const newOutputList: string[] = [];
   // const gatesMustBeUpdateList: string[] = [];
 
   // We dont need Output so we use IW instead of IOW
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(",
-    colorText("fanoutResolver"),
-    ")\t :: ",
-    colorText("Map IOWs ", "magenta"),
-    " (no outputs!)",
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(",
+      colorText("fanoutResolver"),
+      ")\t :: ",
+      colorText("Map IOWs ", "magenta"),
+      " (no outputs!)",
+    );
   Object.entries(circuitJson.iows).map(([iwName, iw]) => {
     if (iw.type != "output") {
       // no output
@@ -29,9 +31,7 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
 
       Object.entries(circuitJson.gates).forEach(([gateName, gate]) => {
         // count how many inputs of iwName it has...
-        const count = gate.inputs.filter((input) =>
-          input.includes(iwName),
-        ).length;
+        const count = gate.inputs.filter((input) => input === iwName).length;
 
         totalUsedAsInputCount += count;
 
@@ -43,26 +43,28 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
       });
 
       if (totalUsedAsInputCount >= 2) {
-         isLogAllow() && console.log(
-          colorText("\t\t>>-=> ", "red"),
-          "(",
-          colorText("fanoutResolver"),
-          ")\t :: ",
-          colorText(`FANOUT_FOUND :: `, "magenta"),
-          `\tinput/wire name:`,
-          colorText(iwName),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t>>-=> ", "red"),
+            "(",
+            colorText("fanoutResolver"),
+            ")\t :: ",
+            colorText(`FANOUT_FOUND :: `, "magenta"),
+            `\tinput/wire name:`,
+            colorText(iwName),
+          );
 
         // lets make new buffers and add it to the clonecircuit
         const newBuffersOutNameList: string[] = [];
 
-         isLogAllow() && console.log(
-          colorText("\t\t\t>>-=> ", "green"),
-          "(",
-          colorText("fanoutResolver"),
-          ")\t :: ",
-          colorText(`Creating new Buffers`, "magenta"),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t\t>>-=> ", "green"),
+            "(",
+            colorText("fanoutResolver"),
+            ")\t :: ",
+            colorText(`Creating new Buffers`, "magenta"),
+          );
         for (let i = 0; i < totalUsedAsInputCount; i++) {
           const bufferName = `Buf${Math.floor(Math.random() * 100000000)}fer`;
           const bufferOutName = `out_${bufferName}`;
@@ -84,42 +86,47 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
           };
 
           newBuffersOutNameList.push(bufferOutName);
-           isLogAllow() && console.log(
-            colorText("\t\t\t\t>> p.f \t", "cyan"),
+          isLogAllow() &&
+            console.log(
+              colorText("\t\t\t\t>> p.f \t", "cyan"),
+              "(",
+              colorText("fanoutResolver"),
+              ")\t :: ",
+              colorText(`Add new Buffer `, "magenta"),
+              "BufferName: " +
+                colorText(bufferName) +
+                "\t OutName: " +
+                colorText(bufferOutName),
+            );
+        } // end (FOR LOOP)
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t\t>>-=> ", "green"),
             "(",
             colorText("fanoutResolver"),
             ")\t :: ",
-            colorText(`Add new Buffer `, "magenta"),
-            "BufferName: " +
-              colorText(bufferName) +
-              "\t OutName: " +
-              colorText(bufferOutName),
+            colorText(`Update related GATES to`, "magenta"),
+            colorText(" '" + iwName + "' "),
+            colorText("input/wire", "magenta"),
           );
-        } // end (FOR LOOP)
-         isLogAllow() && console.log(
-          colorText("\t\t\t>>-=> ", "green"),
-          "(",
-          colorText("fanoutResolver"),
-          ")\t :: ",
-          colorText(`Update related GATES to`, "magenta"),
-          colorText(" '" + iwName + "' "),
-          colorText("input/wire", "magenta"),
-        );
-         isLogAllow() && console.log(
-          colorText("\n\t\t\t>>", "cyan"),
-          colorText("Gates and inputs that need to change:\n\t\t\t"),
-          gates,
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\n\t\t\t>>", "cyan"),
+            colorText("Gates and inputs that need to change:\n\t\t\t"),
+            gates,
+          );
 
-         isLogAllow() && console.log(
-          colorText("\t\t\t>>", "cyan"),
-          colorText("New Buffers for these gates:\n\t\t\t"),
-          newBuffersOutNameList,
-        );
-         isLogAllow() && console.log(
-          colorText("\n\t\t\t>>", "cyan"),
-          colorText("START UPDATING GATE INPUTS..."),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t\t>>", "cyan"),
+            colorText("New Buffers for these gates:\n\t\t\t"),
+            newBuffersOutNameList,
+          );
+        isLogAllow() &&
+          console.log(
+            colorText("\n\t\t\t>>", "cyan"),
+            colorText("START UPDATING GATE INPUTS..."),
+          );
         while (newBuffersOutNameList.length) {
           Object.entries(gates).forEach(([gateName, numbersOfUpdateNeeds]) => {
             // update cloneCircuitJson.gatenames inputs . (numbersOfUpdateNeeds times)
@@ -132,54 +139,59 @@ export function fanoutResolver(circuitJson: Circuit): Circuit {
               if (gateInputName == iwName) {
                 cloneCircuitJson.gates[gateName]!.inputs[index] =
                   newBuffersOutNameList.pop()!;
-                 isLogAllow() && console.log(
-                  colorText("\t\t\t>>-=> ", "green"),
-                  "(",
-                  colorText("fanoutResolver"),
-                  ")\t :: ",
-                  colorText(`Gate (`, "magenta"),
-                  gateName,
-                  colorText(`) input chaged [`, "magenta"),
-                  iwName,
-                  colorText(`] to [`, "magenta"),
-                  colorText(cloneCircuitJson.gates[gateName]!.inputs[index]),
-                  colorText(`]`, "magenta"),
-                );
+                isLogAllow() &&
+                  console.log(
+                    colorText("\t\t\t>>-=> ", "green"),
+                    "(",
+                    colorText("fanoutResolver"),
+                    ")\t :: ",
+                    colorText(`Gate (`, "magenta"),
+                    gateName,
+                    colorText(`) input chaged [`, "magenta"),
+                    iwName,
+                    colorText(`] to [`, "magenta"),
+                    colorText(cloneCircuitJson.gates[gateName]!.inputs[index]),
+                    colorText(`]`, "magenta"),
+                  );
               }
             });
           });
         }
-         isLogAllow() && console.log(
-          colorText("\t\t\t>>", "cyan"),
-          colorText("END UPDATING GATE INPUTS\n"),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t\t>>", "cyan"),
+            colorText("END UPDATING GATE INPUTS\n"),
+          );
       }
     }
   });
 
-   isLogAllow() && console.log(
-    colorText("===--\t>> p.f \t", "cyan"),
-    "(",
-    colorText("fanoutResolver"),
-    ")\t :: ",
-    colorText("Start View (New Gates) :", "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("===--\t>> p.f \t", "cyan"),
+      "(",
+      colorText("fanoutResolver"),
+      ")\t :: ",
+      colorText("Start View (New Gates) :", "magenta"),
+    );
 
-   isLogAllow() && console.log(cloneCircuitJson.gates);
+  isLogAllow() && console.log(cloneCircuitJson.gates);
 
-   isLogAllow() && console.log(
-    colorText("===--\t>> p.f \t", "cyan"),
-    "(",
-    colorText("fanoutResolver"),
-    ")\t :: ",
-    colorText("End View (New Gates)", "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("===--\t>> p.f \t", "cyan"),
+      "(",
+      colorText("fanoutResolver"),
+      ")\t :: ",
+      colorText("End View (New Gates)", "magenta"),
+    );
 
-   isLogAllow() && console.log(
-    colorText(">> End   :: \t", "green"),
-    colorText("fanoutResolver"),
-    "\n",
-  );
+  isLogAllow() &&
+    console.log(
+      colorText(">> End   :: \t", "green"),
+      colorText("fanoutResolver"),
+      "\n",
+    );
 
   return cloneCircuitJson;
 }

@@ -14,10 +14,10 @@
 - READING and WRITING files
 - `@/files/...files-are-here...`
 - files:
-  - `raw.json`
-  - `calculated.json`
-  - `raw.fault-injected.json`
-  - `calculated.fault-injected.json`
+  - `raw.json` no needed!
+  - `calculated.json` no needed!
+  - `raw.fault-injected.json` no needed!
+  - `calculated.fault-injected.json` no needed!
   - `results.json`
 
 - [x] 2. `./parsers/verilog.ts`
@@ -61,3 +61,7 @@
 - Returns an `Object`:
   - Failure(st0/st1) to the output? : boolean
   - faults: { iowName:"st0 | st1" }
+
+
+
+- [ ] 8. UPDATE README

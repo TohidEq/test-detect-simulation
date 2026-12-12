@@ -1,3 +1,4 @@
+import { stringify } from "querystring";
 import { fanoutResolver } from "./fanout-resolver.js";
 import { faultChecker } from "./fault-checker.js";
 import { faultInjector } from "./fault-injector.js";
@@ -5,7 +6,21 @@ import { FileManager } from "./file-manager.js";
 import { logicSimulator } from "./logic-simulator.js";
 import { verilogParser } from "./parsers/verilog.js";
 import { generateTestVector } from "./test-vector-generator.js";
+import { colorText } from "./utils/color-text.js";
 import { isLogAllow } from "./utils/log-handler.js";
+
+const globalList: {
+  testVecotrs: Array<Array<LogicValue>>;
+  testVectorsTested: Array<Array<LogicValue>>;
+  faultsData: FaultCheckerResult;
+} = {
+  testVecotrs: [],
+  testVectorsTested: [],
+  faultsData: {
+    failure: false,
+    faults: {},
+  },
+};
 
 /*
  * 1. list of all IOWs (type: FaultCheckerResult)
@@ -19,17 +34,18 @@ import { isLogAllow } from "./utils/log-handler.js";
  *   }
  * 2. list of our Test-Vectors (neede number of inputs btw)
  * 3. map Test-Vectors and try every gate faults on it
- * 4. if failure==true => add faults to our list
+ *
+ * 4. map (the list of iows(list of ault points)) and insert faults and checkFaults
+ *     if failure==true => add faults to our list
  */
-
-
 
 const config = {
   workingFilesLocation: "./files/",
   structuralFile: "c-fanout.v",
   testVectorType: "PERCENT", // "PERCENT"  or  "NUMBER"
+  testVectorOrder: "RANDOM", // "RANDOM" or "ASC" or "DESC"
   testVectorsPercent: "100",
-  testVectorNumber: "4",
+  testVectorsNumber: "4",
   testVectors: "0",
 };
 
@@ -40,10 +56,12 @@ function setConfigsFromEnv() {
     config.structuralFile = process.env.STRUCTURAL_FILE;
   if (process.env.TEST_VECTOR_TYPE)
     config.testVectorType = process.env.TEST_VECTOR_TYPE;
+  if (process.env.TEST_VECTOR_ORDER)
+    config.testVectorOrder = process.env.TEST_VECTOR_ORDER;
   if (process.env.TEST_VECTORS_PERCENT)
     config.testVectorsPercent = process.env.TEST_VECTORS_PERCENT;
   if (process.env.TEST_VECTORS_NUMBER)
-    config.testVectorNumber = process.env.TEST_VECTORS_NUMBER;
+    config.testVectorsNumber = process.env.TEST_VECTORS_NUMBER;
 }
 
 // calculate test-vectors count based on percent/number type
@@ -55,23 +73,79 @@ function calculateTestVectors(numberOfInputs: number) {
     const maxTestVectors = 2 ** numberOfInputs;
     config.testVectors =
       config.testVectorsPercent === "0"
-        ? config.testVectorNumber
+        ? config.testVectorsNumber
         : Math.max(
             1,
             Math.floor(
-              (maxTestVectors* Number(config.testVectorsPercent)) / 100,
+              (maxTestVectors * Number(config.testVectorsPercent)) / 100,
             ),
           ).toString();
   } else {
     // NUMBER
-    config.testVectors = config.testVectorNumber;
+    config.testVectors = config.testVectorsNumber;
+  }
+}
+
+function printFaultsStatus(
+  faults: FaultCheckerResult,
+  iowList: [string, Iow][],
+  maxIowInOneLine: number = 4,
+) {
+  let numberOfIowInOneLine = maxIowInOneLine;
+  const entriesOfFaults = Object.entries(faults.faults);
+  let logString = "";
+  iowList.forEach(([iowName, iow]) => {
+    if (numberOfIowInOneLine == 0) {
+      console.log(logString);
+      logString = "";
+      numberOfIowInOneLine = maxIowInOneLine;
+    }
+
+    const st0status =
+      entriesOfFaults.filter(([iowFaultName, faultTypes]) => {
+        if (faultTypes.includes("st0") && iowFaultName === iowName) {
+          return true;
+        } else {
+          return false;
+        }
+      }).length >= 1;
+    const st1status =
+      entriesOfFaults.filter(([iowFaultName, faultTypes]) => {
+        if (faultTypes.includes("st1") && iowFaultName === iowName) {
+          return true;
+        } else {
+          return false;
+        }
+      }).length >= 1;
+
+    logString +=
+      "[" +
+      colorText(iowName, "cyan") +
+      "] :" +
+      colorText(
+        ` ${st0status ? "[X]" : "[ ]"} st0 `,
+        st0status ? "green" : "red",
+      ) +
+      "," +
+      colorText(
+        `${st1status ? "[X]" : "[ ]"} st1 \t`,
+        st1status ? "green" : "red",
+      );
+    numberOfIowInOneLine -= 1;
+  });
+  if (logString !== "") {
+    console.log(logString);
   }
 }
 
 async function main() {
-
+  isLogAllow() &&
+    console.log(
+      colorText(">> Start :: \t", "green"),
+      colorText(" >>=- MAIN -=<< "),
+    );
   setConfigsFromEnv();
-  const fileUrl = config.workingFilesLocation+config.structuralFile
+  const fileUrl = config.workingFilesLocation + config.structuralFile;
 
   const benchmarkFile = new FileManager(fileUrl);
 
@@ -79,51 +153,138 @@ async function main() {
 
   const benchmarkFileJson = fanoutResolver(verilogParser(benchmarkFileContent));
 
+  // 1. list of all iows
   const iowsArray = Object.entries(benchmarkFileJson.iows);
 
-
   // =============================================
-  const numberOfInputs = iowsArray.filter( // ====
-    ([iowName, iow]) => iow.type === "input", // =
-  ).length; // ===================================
-  calculateTestVectors(numberOfInputs); // =======
+  const numberOfInputs = iowsArray.filter(
+    ([iowName, iow]) => iow.type === "input",
+  ).length;
+  calculateTestVectors(numberOfInputs);
   // =============================================
 
+  // 2. list of test-vectors
+  const generateTestVectorConfig = {
+    numberOfInputs: numberOfInputs,
+    howManyTestVectors: Number(config.testVectors),
+    ordering:
+      config.testVectorOrder === "ASC"
+        ? 1
+        : config.testVectorOrder === "DESC"
+          ? -1
+          : 0, // 0: random
+  };
+  globalList.testVecotrs = generateTestVector(generateTestVectorConfig);
+
+  // 3. map test-vectors
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(",
+      colorText("MAIN"),
+      ")\t :: ",
+      colorText("ForEach test-vectors ", "magenta"),
+    );
+  globalList.testVecotrs.map((testVector) => {
+    console.log("testVector:", testVector);
+
+    const trueCircuitJson = logicSimulator(benchmarkFileJson, testVector);
+
+    // 4. list of iows and insert faults and checkFaults
+    isLogAllow() &&
+      console.log(
+        colorText("\t\t>>-=> ", "red"),
+        "(",
+        colorText("MAIN"),
+        ")\t :: ",
+        colorText("ForEach IOWs inside of testVector's ForEach", "magenta"),
+      );
+    iowsArray.forEach(([iowName, iow]) => {
+      const faultInjectedCircuitJson = faultInjector(trueCircuitJson, iowName);
+
+      const faultSimulatedCircuitJson = logicSimulator(
+        faultInjectedCircuitJson,
+        testVector,
+      );
+
+      const checkFaultsJson = faultChecker(
+        trueCircuitJson,
+        faultSimulatedCircuitJson,
+      );
+      if (checkFaultsJson.failure) {
+        // find new faults (not exists in globalList)
+        // add them to globalList
+        // only log faults !!(no extra texts)!!
+        Object.entries(checkFaultsJson.faults).forEach(
+          ([faultIowName, faultTypesArray]) => {
+            // console.log("check if there any faultIowName at all or not")
+            if (globalList.faultsData.faults[faultIowName] != undefined) {
+              if (
+                !globalList.faultsData.faults[faultIowName]?.includes(
+                  faultTypesArray[0]!.toString() as FaultType,
+                )
+              ) {
+                globalList.faultsData.faults[faultIowName]!.push(
+                  faultTypesArray[0] as FaultType,
+                );
+                isLogAllow() &&
+                  console.log(
+                    colorText("\t\t\t>>-=> ", "blue"),
+                    "(",
+                    colorText("MAIN"),
+                    ")\t :: ",
+                    colorText("New Fault Found. Adding to", "magenta"),
+                    `[${colorText(faultIowName)}]${colorText("'s EXISTING list", "magenta")}. new fault list for this iow:`,
+                    `[${globalList.faultsData.faults[faultIowName].join(", ")}]`,
+                  );
+              }
+            } else {
+              globalList.faultsData.faults[faultIowName] = [];
+              globalList.faultsData.faults[faultIowName].push(
+                faultTypesArray[0]! as FaultType,
+              );
+              isLogAllow() &&
+                console.log(
+                  colorText("\t\t\t>>-=> ", "blue"),
+                  "(",
+                  colorText("MAIN"),
+                  ")\t :: ",
+                  colorText("New Fault Found. Creating NEW", "magenta"),
+                  `[${colorText(faultIowName)}]${colorText("'s fault list", "magenta")}. new fault list for this iow:`,
+                  `[${globalList.faultsData.faults[faultIowName].join(", ")}]`,
+                );
+            }
+          },
+        );
+      }
+    });
+    // end ForEach of IOWs
+    globalList.testVectorsTested.push(testVector);
+  });
+
+  printFaultsStatus(globalList.faultsData, iowsArray);
+  isLogAllow() &&
+    console.log(
+      colorText(">> END   :: \t", "green"),
+      colorText(" >>=- MAIN -=<< "),
+    );
+
+  // =========== saving files ==============
 
 
+  const fanoutresolvedFile = new FileManager(fileUrl + ".fanoutresolved-raw-circuit.json");
+  let stringJson = JSON.stringify(benchmarkFileJson, null, 2);
+  await fanoutresolvedFile.write(stringJson);
 
+  const globalListFile= new FileManager(fileUrl + ".global-list.json");
+  stringJson = JSON.stringify(globalList, null, 2);
+  await globalListFile.write(stringJson);
 
+  const faultsCheckList= new FileManager(fileUrl + ".faults.json");
+  stringJson = JSON.stringify(globalList.faultsData.faults, null, 2);
+  await faultsCheckList.write(stringJson);
 
-
-  console.log(numberOfInputs);
-  console.log(config.testVectors)
-
-  console.log(iowsArray);
 
 }
-
-//  isLogAllow() && console.log(yy)
-
-// const zz = new FileManager("./files/a.txt");
-// await zz.write("abcd\nefg")
-// await zz.append("appended\ntest")
-
-//  isLogAllow() && console.log(verilogParser(yy))
-//
-// const zz = fanoutResolver(verilogParser(await benchmark_file.read()));
-// const cc  = logicSimulator(zz, ["0", "0", "1"]);
-// const cc1 = faultInjector(cc, "a");
-// const cc11  = logicSimulator(cc1, ["0", "0", "1"]);
-// const cc2 = faultInjector(cc, "b");
-// const cc22  = logicSimulator(cc2, ["0", "0", "1"]);
-// const cc3 = faultInjector(cc, "c");
-// const cc33  = logicSimulator(cc3, ["0", "0", "1"]);
-// console.log(faultChecker(cc, cc11))
-// console.log(cc)
-// console.log(cc11)
-// isLogAllow() && console.log(faultChecker(cc, cc22))
-//  isLogAllow() && console.log(faultChecker(cc, cc33))
-
-// generateTestVector({ numberOfInputs: 4, howManyTestVectors: 10, ordering: -1})
 
 main();

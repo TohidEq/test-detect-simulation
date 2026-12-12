@@ -34,103 +34,60 @@ export function logicSimulator(
   circuitJson: Circuit,
   testVector: Array<LogicValue>,
 ): Circuit {
-   isLogAllow() && console.log(
-    colorText("\n>> Start :: \t", "green"),
-    colorText("logicSimulator"),
-  );
-
+  isLogAllow() &&
+    console.log(
+      colorText("\n>> Start :: \t", "green"),
+      colorText("logicSimulator"),
+    );
   const cloneCircuitJson = structuredClone(circuitJson);
+  const cloneTestVector = structuredClone(testVector);
 
-  // get inputs and set 0/1s (test-vector)
-  let testVectorCounter = 0;
-
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(",
-    colorText("logicSimulator"),
-    ")\t :: ",
-    colorText("Getting/Mapping Inputs List", "magenta"),
-  );
-  Object.entries(cloneCircuitJson.iows)
-    .filter(([iowName, iow]) => iow.type === "input")
-    .forEach(([inputName, inputItem]) => {
-      if (inputItem.value === "x") {
-         isLogAllow() && console.log(
-          colorText("\t\t>>-=> ", "red"),
-          "(",
-          colorText("logicSimulator"),
-          ")\t :: ",
-          colorText("Setting Input\t", "magenta"),
-          colorText(`${testVectorCounter}.`),
-          colorText(inputName),
-          " value to ",
-          colorText(testVector[testVectorCounter]!.toString()),
-        );
-        cloneCircuitJson.iows[inputName]!.value = testVector[
-          testVectorCounter
-        ] as LogicValue;
-      } else {
-         isLogAllow() && console.log(
-          colorText("\t\t>>-=> ", "red"),
-          "(",
-          colorText("logicSimulator"),
-          ")\t :: ",
-          colorText("NO CHANGE Input\t", "red"),
-          colorText(`${testVectorCounter}.`),
-          colorText(inputName),
-          " value WAS ",
-          colorText(inputItem.value),
-        );
-      }
-      testVectorCounter += 1;
-    });
-
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(",
-    colorText("logicSimulator"),
-    ")\t :: ",
-    colorText("End Inputs\n", "magenta"),
+  // getting inputs iows from circuitJson
+  const inputsOnly = Object.entries(cloneCircuitJson.iows).filter(
+    ([iowName, iow]) => iow.type === "input",
   );
 
-  let allGates = Object.keys(cloneCircuitJson.gates);
+  // forEach inputs and then giving values to inputs
+  inputsOnly.forEach(([inputName, inputItem]) => {
+    if (inputItem.value === "x") {
+      cloneCircuitJson.iows[inputName]!.value =
+        cloneTestVector.shift() as LogicValue;
+    } else {
+      // already has value 1/0
+    }
+  });
+  // END INPUTS
 
-  let allGatesCount = allGates.length;
-  let doneGatesCount = 0;
+  // START gates
+  // we need a variable to save GATEs that are OK:(their output is not "x")
+  // and if that (var.length == gatesOnly.length) then we can END our simulation
+  const doneGates: string[] = []; // just saving gates names
 
-  let doneGates: Array<string> = [];
+  // finding gates
+  const gatesOnly = Object.entries(cloneCircuitJson.gates);
 
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(",
-    colorText("logicSimulator"),
-    ")\t :: ",
-    colorText("Start Mapping Gates", "magenta"),
-  );
-  let loopa = 0;
-  let loopb = 0;
-  while (doneGatesCount < allGatesCount) {
-    allGates.forEach((gateName) => {
-      doneGates = [];
+  while (gatesOnly.length !== doneGates.length) {
+    // forEach gates
+    gatesOnly.forEach(([gateName, gateItself]) => {
+      //getting gate input array
+      const gateInputsArray = gateItself.inputs;
 
-      const gateType = cloneCircuitJson.gates[gateName]!.type;
-      const gateInputNames = cloneCircuitJson.gates[gateName]!.inputs;
-      const gateOutputName = cloneCircuitJson.gates[gateName]!.out;
+      // checking gate input arrays has correct values to calculate gate (to get output value)
+      let gateGoodInputsValid = true;
+      const arrayOfInputValues: LogicValue[] = [];
+      gateInputsArray.forEach((gateInputName) => {
+        const gateCurrentInputValue =
+          cloneCircuitJson.iows[gateInputName]?.value;
+        arrayOfInputValues.push(gateCurrentInputValue as LogicValue);
+        if (gateCurrentInputValue === ("x" as LogicValue)) {
+          gateGoodInputsValid = false;
+        }
+      });
 
-      const gateOutputValue = cloneCircuitJson.iows[gateOutputName]!.value;
-
-      if (gateOutputValue === "x") {
-        let arrayOfInputValues: Array<string> = [];
-        // checking input values of "GateName" if all of them include "1/0" then we go findout output
-
-        // Get Input Values and save them as Array in "arrayOfInputValues"
-        gateInputNames.forEach((gateInputName) => {
-          arrayOfInputValues.push(cloneCircuitJson.iows[gateInputName]!.value);
-        });
-
-        //  Are Inputs Ok? no "x" means they are ok
-        if (!arrayOfInputValues.includes("x")) {
-           isLogAllow() && console.log(
+      // if we have no "x" in gate inputs values, then we can run our simulation gate
+      if (gateGoodInputsValid) {
+        isLogAllow() &&
+          console.log(
             colorText("\t\t>>-=> ", "red"),
             "(",
             colorText("logicSimulator"),
@@ -139,108 +96,111 @@ export function logicSimulator(
 
             colorText(`${gateName}`),
             " type:",
-            colorText(gateType),
+            colorText(gateItself.type),
             " outout name:",
-            colorText(gateOutputName),
+            colorText(gateName),
             " value:",
-            colorText("'x' (undefined)","cyan"),
+            colorText("'x' (undefined)", "cyan"),
           );
 
-           isLogAllow() && console.log(
+        isLogAllow() &&
+          console.log(
             colorText("\t\t\t>>-=> ", "green"),
             "(",
             colorText("logicSimulator"),
             ")\t :: ",
             colorText("Gate", "magenta"),
             colorText(`${gateName}`) + "'s inputs are ok: ",
-            "[" + colorText(gateInputNames.join(", ")) + "]",
-            " values: [" + colorText(arrayOfInputValues.join(", "),"cyan") + "]",
+            "[" + colorText(gateItself.inputs.join(", ")) + "]",
+            " values: [" +
+              colorText(arrayOfInputValues.join(", "), "cyan") +
+              "]",
           );
-          // ALL GOOD. lets run GATES
-          switch (gateType) {
-            case "buffer":
-              cloneCircuitJson.iows[gateOutputName]!.value = bufferGate(
-                arrayOfInputValues[0],
-              ) as LogicValue;
-              break;
-            case "not":
-              cloneCircuitJson.iows[gateOutputName]!.value = notGate(
-                arrayOfInputValues[0],
-              ) as LogicValue;
-              break;
-            case "and":
-              cloneCircuitJson.iows[gateOutputName]!.value = andGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
-            case "nand":
-              cloneCircuitJson.iows[gateOutputName]!.value = nandGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
-            case "or":
-              cloneCircuitJson.iows[gateOutputName]!.value = orGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
-            case "nor":
-              cloneCircuitJson.iows[gateOutputName]!.value = norGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
-            case "xor":
-              cloneCircuitJson.iows[gateOutputName]!.value = xorGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
-            case "xnor":
-              cloneCircuitJson.iows[gateOutputName]!.value = xnorGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
+        switch (gateItself.type) {
+          case "buffer":
+            cloneCircuitJson.iows[gateItself.out]!.value = bufferGate(
+              arrayOfInputValues[0],
+            ) as LogicValue;
+            break;
+          case "not":
+            cloneCircuitJson.iows[gateItself.out]!.value = notGate(
+              arrayOfInputValues[0],
+            ) as LogicValue;
+            break;
+          case "and":
+            cloneCircuitJson.iows[gateItself.out]!.value = andGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
+          case "nand":
+            cloneCircuitJson.iows[gateItself.out]!.value = nandGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
+          case "or":
+            cloneCircuitJson.iows[gateItself.out]!.value = orGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
+          case "nor":
+            cloneCircuitJson.iows[gateItself.out]!.value = norGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
+          case "xor":
+            cloneCircuitJson.iows[gateItself.out]!.value = xorGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
+          case "xnor":
+            cloneCircuitJson.iows[gateItself.out]!.value = xnorGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
 
-            default:
-              cloneCircuitJson.iows[gateOutputName]!.value = andGate(
-                arrayOfInputValues,
-              ) as LogicValue;
-              break;
-          }
-
-           isLogAllow() && console.log(
-            colorText("\t\t\t\t>>-=> ", "cyan"),
-            "(",
-            colorText("logicSimulator"),
-            ")\t :: ",
-            colorText("Gate", "magenta"),
-            colorText(`${gateName}`) + "'s outout value updated to: ",
-            colorText(cloneCircuitJson.iows[gateOutputName]!.value,"cyan"),
-          );
-           isLogAllow() && console.log()
-        } else {
-          //  isLogAllow() && console.log("gate has 'x' in its input")
+          default:
+            cloneCircuitJson.iows[gateItself.out]!.value = andGate(
+              arrayOfInputValues,
+            ) as LogicValue;
+            break;
         }
       }
 
-      if (cloneCircuitJson.iows[gateOutputName]!.value !== "x") {
-        doneGates.push(gateName);
+      // if current gate output is not "x" (1/0) then it must be add to doneGates
+      if (
+        gateGoodInputsValid ||
+        cloneCircuitJson.iows[gateItself.out]!.value !== ("x" as LogicValue)
+      ) {
+        if (!doneGates.includes(gateName)) {
+          isLogAllow() &&
+            console.log(
+              colorText("\t\t\t\t>>-=> ", "cyan"),
+              "(",
+              colorText("logicSimulator"),
+              ")\t :: ",
+              colorText("Gate", "magenta"),
+              colorText(`${gateName}`) + "'s outout value updated to: ",
+              colorText(cloneCircuitJson.iows[gateItself.out]!.value, "cyan"),
+            );
+          doneGates.push(gateName);
+        }
       }
-      doneGatesCount += doneGates.length;
-    });
-    allGates.filter((gateName) => doneGates.includes(gateName));
+    }); // end of forEach on Gates
   }
 
-
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(",
-    colorText("logicSimulator"),
-    ")\t :: ",
-    colorText("End Mapping Gates", "magenta"),
-  );
-   isLogAllow() && console.log(
-    colorText(">> End   :: \t", "green"),
-    colorText("logicSimulator"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(",
+      colorText("logicSimulator"),
+      ")\t :: ",
+      colorText("End Mapping Gates", "magenta"),
+    );
+  isLogAllow() &&
+    console.log(
+      colorText(">> End   :: \t", "green"),
+      colorText("logicSimulator"),
+    );
 
   return cloneCircuitJson;
 }

@@ -44,11 +44,12 @@ import { isLogAllow } from "../utils/log-handler.js";
  */
 
 export function verilogParser(fileContent: string): Circuit {
-   isLogAllow() && console.log(
-    colorText("\n>> Start :: \t", "green"),
-    "Parser :: ",
-    colorText("verilogParser"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\n>> Start :: \t", "green"),
+      "Parser :: ",
+      colorText("verilogParser"),
+    );
   // wire wirenames,wirenames
   // gate gatename (output, input1, input2, input3..);
   const parserConfig = {
@@ -108,71 +109,77 @@ export function verilogParser(fileContent: string): Circuit {
     xnor: new RegExp(`^(${parserConfig.gates.xnor})`),
   };
 
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(Parser :: ",
-    colorText("verilogParser"),
-    ")\t :: ",
-    colorText("Trim", "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(Parser :: ",
+      colorText("verilogParser"),
+      ")\t :: ",
+      colorText("Trim", "magenta"),
+    );
   // 1. trim
   const trimmed = fileContent.replace(getRegexTrimEveryLine(), "");
 
   // 2. remove command lines
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(Parser :: ",
-    colorText("verilogParser"),
-    ")\t :: ",
-    colorText("Remove Command Line", "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(Parser :: ",
+      colorText("verilogParser"),
+      ")\t :: ",
+      colorText("Remove Command Line", "magenta"),
+    );
   const commandsRemovedLine = trimmed.replace(
     getRegexDeleteComment(parserConfig.commentSign, "line"),
     "",
   );
 
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(Parser :: ",
-    colorText("verilogParser"),
-    ")\t :: ",
-    colorText("Remove Command inLine", "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(Parser :: ",
+      colorText("verilogParser"),
+      ")\t :: ",
+      colorText("Remove Command inLine", "magenta"),
+    );
   // 3. remove command inlines
   const commandsRemovedInLine = commandsRemovedLine.replace(
     getRegexDeleteComment(parserConfig.commentSign, "inline"),
     "",
   );
 
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(Parser :: ",
-    colorText("verilogParser"),
-    ")\t :: ",
-    colorText("Remove Spaces and new lines(\\n)", "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(Parser :: ",
+      colorText("verilogParser"),
+      ")\t :: ",
+      colorText("Remove Spaces and new lines(\\n)", "magenta"),
+    );
   // 4. remove any spaces + `\n`
   const noSpacesAndNewLines = commandsRemovedInLine.replace(/\s+/gm, "");
 
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(Parser :: ",
-    colorText("verilogParser"),
-    ")\t :: ",
-    colorText(`Split Text by ->${parserConfig.endCommand}<- `, "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(Parser :: ",
+      colorText("verilogParser"),
+      ")\t :: ",
+      colorText(`Split Text by ->${parserConfig.endCommand}<- `, "magenta"),
+    );
   // 5. split by `endCommand`
   const contentSplittedArray = noSpacesAndNewLines.split(
     parserConfig.endCommand,
   );
 
-   isLogAllow() && console.log(
-    colorText("\t>>-=> ", "cyan"),
-    "(Parser :: ",
-    colorText("verilogParser"),
-    ")\t :: Map all commands for :: ",
-    colorText(`IOWs (inputs,outputs,wires) and GATEs`, "magenta"),
-  );
+  isLogAllow() &&
+    console.log(
+      colorText("\t>>-=> ", "cyan"),
+      "(Parser :: ",
+      colorText("verilogParser"),
+      ")\t :: Map all commands for :: ",
+      colorText(`IOWs (inputs,outputs,wires) and GATEs`, "magenta"),
+    );
   // 6. MAP THE ARRAY
   contentSplittedArray.forEach((item) => {
     let itemType: "gate" | "iow" | null = null;
@@ -185,13 +192,14 @@ export function verilogParser(fileContent: string): Circuit {
     // 6.2.1 find keyword
     Object.entries(checkIOWRegexes).forEach(([type, regex]) => {
       if (regex.test(item)) {
-         isLogAllow() && console.log(
-          colorText("\t\t>>-=> ", "red"),
-          "(Parser :: ",
-          colorText("verilogParser"),
-          ")\t :: FOUND :: ",
-          colorText(`IOWs`, "magenta"),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t>>-=> ", "red"),
+            "(Parser :: ",
+            colorText("verilogParser"),
+            ")\t :: FOUND :: ",
+            colorText(`IOWs`, "magenta"),
+          );
         itemType = "iow";
         iowType = type as IowType;
       }
@@ -206,13 +214,14 @@ export function verilogParser(fileContent: string): Circuit {
 
       // 6.2.4 + 6.2.5
       splittedIOWItems.forEach((itemIOW) => {
-         isLogAllow() && console.log(
-          colorText("\t\t\t>>-=> ", "green"),
-          "(Parser :: ",
-          colorText("verilogParser"),
-          ")\t :: IOW ::",
-          colorText(`INSERT ${itemIOW}`, "magenta"),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t\t>>-=> ", "green"),
+            "(Parser :: ",
+            colorText("verilogParser"),
+            ")\t :: IOW ::",
+            colorText(`INSERT ${itemIOW}`, "magenta"),
+          );
         contentCircuitJson.iows[itemIOW] = {
           type: iowType,
           value: "x",
@@ -225,13 +234,14 @@ export function verilogParser(fileContent: string): Circuit {
 
     Object.entries(checkGateRegexes).forEach(([type, regex]) => {
       if (regex.test(item)) {
-         isLogAllow() && console.log(
-          colorText("\t\t>>-=> ", "red"),
-          "(Parser :: ",
-          colorText("verilogParser"),
-          ")\t :: FOUND :: ",
-          colorText(`GATE`, "magenta"),
-        );
+        isLogAllow() &&
+          console.log(
+            colorText("\t\t>>-=> ", "red"),
+            "(Parser :: ",
+            colorText("verilogParser"),
+            ")\t :: FOUND :: ",
+            colorText(`GATE`, "magenta"),
+          );
         itemType = "gate";
         gateType = type as GateType;
       }
@@ -262,13 +272,14 @@ export function verilogParser(fileContent: string): Circuit {
         gateOutInsArray.shift() ?? "ERROR-3-gate-output-not-found-nowayyyy"; // pop first item of array
       const gateInputsArray = gateOutInsArray;
 
-       isLogAllow() && console.log(
-        colorText("\t\t\t>>-=> ", "green"),
-        "(Parser :: ",
-        colorText("verilogParser"),
-        ")\t :: GATE ::",
-        colorText(`INSERT ${gateName}`, "magenta"),
-      );
+      isLogAllow() &&
+        console.log(
+          colorText("\t\t\t>>-=> ", "green"),
+          "(Parser :: ",
+          colorText("verilogParser"),
+          ")\t :: GATE ::",
+          colorText(`INSERT ${gateName}`, "magenta"),
+        );
       contentCircuitJson.gates[gateName] = {
         type: gateType,
         out: gateOutput,
@@ -277,11 +288,12 @@ export function verilogParser(fileContent: string): Circuit {
     }
   });
 
-   isLogAllow() && console.log(
-    colorText(">> End   :: \t", "green"),
-    "Parser :: ",
-    colorText("verilogParser"),
-    "\n",
-  );
+  isLogAllow() &&
+    console.log(
+      colorText(">> End   :: \t", "green"),
+      "Parser :: ",
+      colorText("verilogParser"),
+      "\n",
+    );
   return contentCircuitJson;
 }
