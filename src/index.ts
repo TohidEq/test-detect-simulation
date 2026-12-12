@@ -91,6 +91,13 @@ function printFaultsStatus(
   iowList: [string, Iow][],
   maxIowInOneLine: number = 4,
 ) {
+  console.log(colorText("\n[==>    Fault STATUS\t<===]"));
+  console.log(
+    colorText(
+      `[==>    FAILURE: ${globalList.faultsData.failure}\t<===]`,
+      globalList.faultsData.failure ? "green" : "red",
+    ),
+  );
   let numberOfIowInOneLine = maxIowInOneLine;
   const entriesOfFaults = Object.entries(faults.faults);
   let logString = "";
@@ -138,6 +145,16 @@ function printFaultsStatus(
   }
 }
 
+function printTestVectorsStatus(inputList: string[]) {
+  console.log(colorText("\n[==> TEST VECTORS <===]"));
+
+  console.log("[" + colorText(inputList.join(", "), "cyan") + "]\n");
+  globalList.testVectorsTested.forEach((testVector) => {
+    console.log("[" + colorText(testVector.join(", "), "magenta") + "]");
+  });
+  console.log();
+}
+
 async function main() {
   isLogAllow() &&
     console.log(
@@ -163,6 +180,10 @@ async function main() {
   calculateTestVectors(numberOfInputs);
   // =============================================
 
+  const listOfInputKeys = iowsArray
+    .filter(([, iow]) => iow.type === "input")
+    .map(([iowName]) => iowName);
+
   // 2. list of test-vectors
   const generateTestVectorConfig = {
     numberOfInputs: numberOfInputs,
@@ -186,10 +207,29 @@ async function main() {
       colorText("ForEach test-vectors ", "magenta"),
     );
   globalList.testVecotrs.map((testVector) => {
-    console.log("testVector:", testVector);
+    isLogAllow() &&
+      console.log(
+        colorText("\n\t>>-=> ", "cyan"),
+        "(",
+        colorText("MAIN"),
+        ")\t :: ",
+        colorText("Start simulate + check", "magenta"),
+        "TEST-VECTOR [" + colorText(testVector.join(",\t"), "cyan") + "] ",
+      );
+    isLogAllow() &&
+      console.log(
+        colorText("\t>>-=> ", "cyan"),
+        "(",
+        colorText("MAIN"),
+        ")\t :: ",
+        colorText("  << << << << << << <<", "magenta"),
+        "<< << << << [" +
+          colorText(listOfInputKeys.join(",\t"), "magenta") +
+          "] ",
+      );
 
     const trueCircuitJson = logicSimulator(benchmarkFileJson, testVector);
-
+    let isThisTestVectorHasFailurePlusNewFaults = false;
     // 4. list of iows and insert faults and checkFaults
     isLogAllow() &&
       console.log(
@@ -210,8 +250,11 @@ async function main() {
       const checkFaultsJson = faultChecker(
         trueCircuitJson,
         faultSimulatedCircuitJson,
+        iowName,
+        trueCircuitJson.iows[iowName]!.value==="0"?"1":"0"
       );
       if (checkFaultsJson.failure) {
+        globalList.faultsData.failure = true;
         // find new faults (not exists in globalList)
         // add them to globalList
         // only log faults !!(no extra texts)!!
@@ -237,12 +280,14 @@ async function main() {
                     `[${colorText(faultIowName)}]${colorText("'s EXISTING list", "magenta")}. new fault list for this iow:`,
                     `[${globalList.faultsData.faults[faultIowName].join(", ")}]`,
                   );
+                isThisTestVectorHasFailurePlusNewFaults = true;
               }
             } else {
               globalList.faultsData.faults[faultIowName] = [];
               globalList.faultsData.faults[faultIowName].push(
                 faultTypesArray[0]! as FaultType,
               );
+              isThisTestVectorHasFailurePlusNewFaults = true;
               isLogAllow() &&
                 console.log(
                   colorText("\t\t\t>>-=> ", "blue"),
@@ -259,9 +304,44 @@ async function main() {
       }
     });
     // end ForEach of IOWs
+    isLogAllow() &&
+              console.log(
+                colorText("\t>>-=> ", "cyan"),
+                "(",
+                colorText("MAIN"),
+                ")\t :: ",
+                colorText("------====>> No new ", "red") +
+                  "[" +
+                  colorText("Faults", "cyan") +
+                  " + " +
+                  colorText("Failure", "cyan") +
+                  "]" +
+                  colorText(" <<====------", "red"),
+              );
+    isLogAllow() &&
+      console.log(
+        colorText("\t>>-=> ", "cyan"),
+        "(",
+        colorText("MAIN"),
+        ")\t :: ",
+        colorText("No Failure for", "magenta"),
+        "Test-Vector [" + colorText(testVector.join(",\t"), "cyan") + "] ",
+      );
+    isLogAllow() &&
+      console.log(
+        colorText("\t>>-=> ", "cyan"),
+        "(",
+        colorText("MAIN"),
+        ")\t :: ",
+        colorText(">> >> >> >> >>", "magenta"),
+        ">> >> >> >> [" +
+          colorText(listOfInputKeys.join(",\t"), "magenta") +
+          "] ",
+      );
     globalList.testVectorsTested.push(testVector);
   });
 
+  printTestVectorsStatus(listOfInputKeys);
   printFaultsStatus(globalList.faultsData, iowsArray);
   isLogAllow() &&
     console.log(
@@ -271,20 +351,19 @@ async function main() {
 
   // =========== saving files ==============
 
-
-  const fanoutresolvedFile = new FileManager(fileUrl + ".fanoutresolved-raw-circuit.json");
+  const fanoutresolvedFile = new FileManager(
+    fileUrl + ".fanoutresolved-raw-circuit.json",
+  );
   let stringJson = JSON.stringify(benchmarkFileJson, null, 2);
   await fanoutresolvedFile.write(stringJson);
 
-  const globalListFile= new FileManager(fileUrl + ".global-list.json");
+  const globalListFile = new FileManager(fileUrl + ".global-list.json");
   stringJson = JSON.stringify(globalList, null, 2);
   await globalListFile.write(stringJson);
 
-  const faultsCheckList= new FileManager(fileUrl + ".faults.json");
+  const faultsCheckList = new FileManager(fileUrl + ".faults.json");
   stringJson = JSON.stringify(globalList.faultsData.faults, null, 2);
   await faultsCheckList.write(stringJson);
-
-
 }
 
 main();

@@ -4,11 +4,22 @@ import { isLogAllow } from "./utils/log-handler.js";
 export function faultChecker(
   circuitJson_correct: Circuit,
   circuitJson_fault: Circuit,
+  iowName: string = "",
+  iowValue: LogicValue,
 ) {
   isLogAllow() &&
     console.log(
       colorText("\n>> Start :: \t", "green"),
       colorText("faultChecker"),
+      iowName === ""
+        ? ""
+        : "on Fault Injected in iowName: [" +
+            colorText(iowName) +
+            "] " +
+            colorText("value: ", "magenta") +
+            "(" +
+            colorText("st" + iowValue.toString(), "green") +
+            ")",
     );
 
   const faultsResult: FaultCheckerResult = {
@@ -61,6 +72,23 @@ export function faultChecker(
       }
     }
   });
+
+  if (!faultsResult.failure) {
+    isLogAllow() &&
+      console.log(
+        colorText("\t>>-=> ", "cyan"),
+        "(",
+        colorText("faultChecker"),
+        ")\t :: ",
+        colorText("NO FAILURE", "red"),
+        " on IOW name:",
+        colorText(iowName, "cyan"),
+        "fault type:",
+        "(" +
+        colorText("st" + iowValue.toString(), "green") +
+        ")",
+      );
+  }
   isLogAllow() &&
     console.log(
       colorText(">> End   :: \t", "green"),
