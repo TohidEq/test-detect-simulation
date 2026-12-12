@@ -5,7 +5,7 @@ export function faultChecker(
   circuitJson_correct: Circuit,
   circuitJson_fault: Circuit,
   iowName: string = "",
-  iowValue: LogicValue,
+  iowValue: LogicValue="x",
 ) {
   isLogAllow() &&
     console.log(

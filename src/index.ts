@@ -21,6 +21,7 @@ const globalList: {
     faults: {},
   },
 };
+const eachTestVectorsNewFaults: Record<string, Array<string>> = {};
 
 /*
  * 1. list of all IOWs (type: FaultCheckerResult)
@@ -89,7 +90,7 @@ function calculateTestVectors(numberOfInputs: number) {
 function printFaultsStatus(
   faults: FaultCheckerResult,
   iowList: [string, Iow][],
-  maxIowInOneLine: number = 4,
+  maxIowInOneLine: number = 3,
 ) {
   console.log(colorText("\n[==>    Fault STATUS\t<===]"));
   console.log(
@@ -145,13 +146,38 @@ function printFaultsStatus(
   }
 }
 
-function printTestVectorsStatus(inputList: string[]) {
+function printTestVectorsStatus(inputList: string[], faultsInARow: number = 3) {
   console.log(colorText("\n[==> TEST VECTORS <===]"));
-
   console.log("[" + colorText(inputList.join(", "), "cyan") + "]\n");
   globalList.testVectorsTested.forEach((testVector) => {
-    console.log("[" + colorText(testVector.join(", "), "magenta") + "]");
+    const faultsOfThisTestVector =
+      eachTestVectorsNewFaults[testVector.join("-") as string];
+
+    for (let i = 0; i <= faultsOfThisTestVector!.length;) {
+      console.log(
+        (i === 0 ? "[" : " ") +
+          colorText(
+            i === 0
+              ? testVector.join(", ")
+              : testVector.join("  ").replaceAll("0", " ").replaceAll("1", " "),
+            "magenta",
+          ),
+        i === 0 ? "] :" : "   ",
+        i === 0 ? "[" : " ",
+        colorText(
+          faultsOfThisTestVector!.slice(i, i + faultsInARow).join(", \t"),
+          "green",
+        ),
+        faultsOfThisTestVector!.length === 0
+          ? colorText("<< NOTIGNG >> ", "red")
+          : "",
+        i + faultsInARow >= faultsOfThisTestVector!.length ? "]" : "",
+      );
+      i += faultsInARow;
+      if (i === faultsOfThisTestVector!.length) i += 1;
+    }
   });
+
   console.log();
 }
 
@@ -207,6 +233,19 @@ async function main() {
       colorText("ForEach test-vectors ", "magenta"),
     );
   globalList.testVecotrs.map((testVector) => {
+    //
+    //
+    ////
+    ///////
+    /////////////
+    eachTestVectorsNewFaults[testVector.join("-") as string] = [];
+    /////////////
+    ///////
+    ////
+    //
+    //
+    //
+
     isLogAllow() &&
       console.log(
         colorText("\n\t>>-=> ", "cyan"),
@@ -228,7 +267,11 @@ async function main() {
           "] ",
       );
 
-    const trueCircuitJson = logicSimulator(benchmarkFileJson, testVector);
+    const trueCircuitJson = logicSimulator(
+      benchmarkFileJson,
+      testVector,
+      `True Values, no fault injected ${testVector.join(",")}`,
+    );
     let isThisTestVectorHasFailurePlusNewFaults = false;
     // 4. list of iows and insert faults and checkFaults
     isLogAllow() &&
@@ -245,13 +288,14 @@ async function main() {
       const faultSimulatedCircuitJson = logicSimulator(
         faultInjectedCircuitJson,
         testVector,
+        ` >>FAULT<< Simulator ${testVector.join(",")} . Fault: ${iowName}.st${trueCircuitJson.iows[iowName]?.value === "1" ? "0" : "1"}`,
       );
 
       const checkFaultsJson = faultChecker(
         trueCircuitJson,
         faultSimulatedCircuitJson,
         iowName,
-        trueCircuitJson.iows[iowName]!.value==="0"?"1":"0"
+        trueCircuitJson.iows[iowName]!.value === "0" ? "1" : "0",
       );
       if (checkFaultsJson.failure) {
         globalList.faultsData.failure = true;
@@ -260,6 +304,32 @@ async function main() {
         // only log faults !!(no extra texts)!!
         Object.entries(checkFaultsJson.faults).forEach(
           ([faultIowName, faultTypesArray]) => {
+            //
+            //
+            ////
+            ///////
+            /////////////
+            ////////////////////////////
+            // just for logging :start //
+            const allFoundedFaults = Object.values(
+              eachTestVectorsNewFaults,
+            ).flat(); // merge arrays
+
+            const newFaultString = `${faultIowName}-${faultTypesArray[0]}`;
+
+            if (!allFoundedFaults?.includes(newFaultString)) {
+              eachTestVectorsNewFaults[testVector.join("-") as string]?.push(
+                newFaultString,
+              );
+            }
+            // just for logging :end ////
+            ////////////////////////////
+            /////////////
+            ///////
+            ////
+            //
+            //
+            //
             // console.log("check if there any faultIowName at all or not")
             if (globalList.faultsData.faults[faultIowName] != undefined) {
               if (
@@ -305,19 +375,19 @@ async function main() {
     });
     // end ForEach of IOWs
     isLogAllow() &&
-              console.log(
-                colorText("\t>>-=> ", "cyan"),
-                "(",
-                colorText("MAIN"),
-                ")\t :: ",
-                colorText("------====>> No new ", "red") +
-                  "[" +
-                  colorText("Faults", "cyan") +
-                  " + " +
-                  colorText("Failure", "cyan") +
-                  "]" +
-                  colorText(" <<====------", "red"),
-              );
+      console.log(
+        colorText("\t>>-=> ", "cyan"),
+        "(",
+        colorText("MAIN"),
+        ")\t :: ",
+        colorText("------====>> No new ", "red") +
+          "[" +
+          colorText("Faults", "cyan") +
+          " + " +
+          colorText("Failure", "cyan") +
+          "]" +
+          colorText(" <<====------", "red"),
+      );
     isLogAllow() &&
       console.log(
         colorText("\t>>-=> ", "cyan"),
@@ -364,6 +434,37 @@ async function main() {
   const faultsCheckList = new FileManager(fileUrl + ".faults.json");
   stringJson = JSON.stringify(globalList.faultsData.faults, null, 2);
   await faultsCheckList.write(stringJson);
+
+  const eachTestVectorsNewFaultsFile = new FileManager(
+    fileUrl + ".each-testvectors-new-faults.json",
+  );
+  stringJson = JSON.stringify(eachTestVectorsNewFaults, null, 2);
+  await eachTestVectorsNewFaultsFile.write(stringJson);
 }
 
 main();
+
+// async function testing(){
+//   isLogAllow() &&
+//     console.log(
+//       colorText(">> Start :: \t", "green"),
+//       colorText(" >>=- MAIN -=<< "),
+//     );
+//   setConfigsFromEnv();
+//   const fileUrl = config.workingFilesLocation + config.structuralFile;
+
+//   const benchmarkFile = new FileManager(fileUrl);
+
+//   const benchmarkFileContent = await benchmarkFile.read();
+
+//   const benchmarkFileJson = fanoutResolver(verilogParser(benchmarkFileContent));
+
+//   const goodC = logicSimulator(benchmarkFileJson, ["0", "0", "0"],"GGGGOOODDDDDD")
+
+//   const faultCRaw = faultInjector(goodC, "D")
+
+//   const badC = logicSimulator(faultCRaw,["0", "0", "0"],"BBBBADDDDDD")
+//   const jsonFaults = faultChecker(goodC,badC,)
+
+//   console.log(faultCRaw)
+// }

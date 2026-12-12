@@ -63,5 +63,7 @@
   - faults: { iowName:"st0 | st1" }
 
 
+- [x] 8. UPDATE README
 
-- [ ] 8. UPDATE README
+
+- [x] 9. Save each test-vector->new Faults+failure??
