@@ -33,11 +33,13 @@ export function xnorGate(inputs: Array<string>): string {
 export function logicSimulator(
   circuitJson: Circuit,
   testVector: Array<LogicValue>,
+  customComment:string="",
 ): Circuit {
   isLogAllow() &&
     console.log(
       colorText("\n>> Start :: \t", "green"),
       colorText("logicSimulator"),
+      customComment
     );
   const cloneCircuitJson = structuredClone(circuitJson);
   const cloneTestVector = structuredClone(testVector);
@@ -98,7 +100,7 @@ export function logicSimulator(
             " type:",
             colorText(gateItself.type),
             " outout name:",
-            colorText(gateName),
+            colorText(cloneCircuitJson.gates[gateName]!.out),
             " value:",
             colorText("'x' (undefined)", "cyan"),
           );
@@ -180,7 +182,7 @@ export function logicSimulator(
               ")\t :: ",
               colorText("Gate", "magenta"),
               colorText(`${gateName}`) + "'s outout value updated to: ",
-              colorText(cloneCircuitJson.iows[gateItself.out]!.value, "cyan"),
+              colorText(gateItself.out, "cyan"),
             );
           doneGates.push(gateName);
         }
@@ -200,6 +202,7 @@ export function logicSimulator(
     console.log(
       colorText(">> End   :: \t", "green"),
       colorText("logicSimulator"),
+      customComment
     );
 
   return cloneCircuitJson;
