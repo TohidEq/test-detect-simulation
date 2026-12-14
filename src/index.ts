@@ -154,7 +154,7 @@ function printTestVectorsStatus(inputList: string[], faultsInARow: number = 3) {
   console.log("[" + colorText(inputList.join(", "), "cyan") + "]\n");
   globalList.testVectorsTested.forEach((testVector) => {
     const faultsOfThisTestVector =
-      eachTestVectorsNewFaults[testVector.join("-") as string];
+      eachTestVectorsNewFaults[testVector.join(",") as string];
 
     for (let i = 0; i <= faultsOfThisTestVector!.length;) {
       console.log(
@@ -243,7 +243,7 @@ async function main() {
     ////
     ///////
     /////////////
-    eachTestVectorsNewFaults[testVector.join("-") as string] = [];
+    eachTestVectorsNewFaults[testVector.join(",") as string] = [];
     /////////////
     ///////
     ////
@@ -323,7 +323,7 @@ async function main() {
             const newFaultString = `${faultIowName}-${faultTypesArray[0]}`;
 
             if (!allFoundedFaults?.includes(newFaultString)) {
-              eachTestVectorsNewFaults[testVector.join("-") as string]?.push(
+              eachTestVectorsNewFaults[testVector.join(",") as string]?.push(
                 newFaultString,
               );
             }
@@ -440,10 +440,25 @@ async function main() {
   stringJson = JSON.stringify(globalList.faultsData.faults, null, 2);
   await faultsCheckList.write(stringJson);
 
+  // better saving format:
+  // [
+  //    [
+  //      [input list 1],
+  //      [fault list 1]
+  //    ],
+  //    [
+  //      [input list 2],
+  //      [fault list 2]
+  //    ],
+  //    ...
+  // ]
   const eachTestVectorsNewFaultsFile = new FileManager(
     fileUrl + ".each-testvectors-new-faults.json",
   );
-  stringJson = JSON.stringify(eachTestVectorsNewFaults, null, 2);
+  stringJson = JSON.stringify(Object.entries(eachTestVectorsNewFaults).map(([testVectorName, faultsList]) => {
+        let xxxx = "['" + testVectorName.replaceAll(",", "', '") + "']";
+        return [testVectorName.split(","),faultsList];
+      }), null, 2);
   await eachTestVectorsNewFaultsFile.write(stringJson);
 }
 

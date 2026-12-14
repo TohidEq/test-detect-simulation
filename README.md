@@ -193,45 +193,21 @@ npm run dev
     }
   }
   ```
+
   - `YourBenchmarkName.each-testvectors-new-faults.json`
 
   > eg on `c-fanout.v` ASC ordering 100% testvectors:
 
   ```json
-  {
-    "0-0-0": [
-      "a-st1",
-      "F-st0",
-      "out_Buf67080708fer-st1",
-      "out_Buf98871714fer-st1",
-      "out_Buf80971246fer-st1",
-      "c-st1",
-      "E-st0",
-      "out_Buf48374841fer-st1",
-      "out_Buf85569290fer-st1",
-      "D-st0"
+  [
+    [
+      [ "0", "0", "0" ],
+      [ "a-st1", "F-st0", "c-st1", "E-st0", "D-st0" ]
     ],
-    "0-0-1": [
-      "c-st0",
-      "E-st1",
-      "out_Buf48374841fer-st0",
-      "out_Buf85569290fer-st0",
-      "b-st1",
-      "out_Buf42549441fer-st1",
-      "out_Buf22291918fer-st1",
-      "L1-st0"
+    [
+      [ "0","0","1" ],
+      [ "c-st0", "E-st1", "b-st1", "L1-st0" ]
     ],
-    "0-1-0": ["b-st0", "out_Buf42549441fer-st0", "out_Buf22291918fer-st0"],
-    "0-1-1": ["L1-st1"],
-    "1-0-0": [
-      "a-st0",
-      "F-st1",
-      "out_Buf67080708fer-st0",
-      "out_Buf98871714fer-st0",
-      "out_Buf80971246fer-st0"
-    ],
-    "1-0-1": [],
-    "1-1-0": ["D-st1"],
-    "1-1-1": []
-  }
+    ...
+  ]
   ```
